@@ -17,6 +17,15 @@ cd server && cp .env.example .env && npm install && npm run dev   # http://local
 cd client && npm install && npm start      # http://localhost:4200
 ```
 
+## Chei ArcGIS
+
+Cheile nu se pun în repo. Se copiază fișierele exemplu și se completează local:
+
+```
+cp client/src/environments/environment.example.ts client/src/environments/environment.ts
+cp server/.env.example server/.env
+```
+
 ## Resurse GIS
 
 Mersul trenurilor: feed GTFS „Romanian Railway Operators”, conversie a datelor deschise Informatică Feroviară (OGL-ROU-1.0), cu trasee din OpenStreetMap (ODbL). https://mobilitydatabase.org/feeds/gtfs/mdb-3236, descărcare: https://jbb.ghsq.de/gtfs/ro-railway.gtfs.zip. O copie locală se păstrează în data/gtfs/ (nu e inclusă în repo).
