@@ -7,13 +7,12 @@ Harta izocronelor feroviare din România. Proiect ISI, UPB 2026–2027.
 ```
 client/   Angular + ArcGIS Maps SDK for JavaScript
 server/   Node.js + Express + TypeScript
-db/       schema PostgreSQL + PostGIS
 ```
 
 ## Rulare locală
 
 ```
-docker compose up -d                       # PostgreSQL + PostGIS, creează schema din db/init
+docker compose up -d                       # PostgreSQL + PostGIS
 cd server && cp .env.example .env && npm install && npm run dev   # http://localhost:3000/api/health
 cd client && npm install && npm start      # http://localhost:4200
 ```
