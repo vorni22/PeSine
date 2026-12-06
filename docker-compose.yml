@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    container_name: pesine-db
+    environment:
+      POSTGRES_DB: pesine
+      POSTGRES_USER: pesine
+      POSTGRES_PASSWORD: pesine
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pesine -d pesine"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:
