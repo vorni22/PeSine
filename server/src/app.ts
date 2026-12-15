@@ -1,0 +1,30 @@
+import cors from 'cors';
+import express from 'express';
+import { config } from './config.js';
+import { pool } from './db.js';
+import { stationsRouter } from './routes/stations.js';
+
+export const app = express();
+
+app.use(cors({ origin: config.corsOrigin }));
+app.use(express.json());
+
+app.get('/api/health', async (_req, res) => {
+  try {
+    const { rows } = await pool.query('SELECT postgis_version() AS postgis');
+    res.json({ status: 'ok', postgis: rows[0].postgis });
+  } catch (err) {
+    res.status(503).json({ status: 'db error', error: (err as Error).message });
+  }
+});
+
+app.use('/api/stations', stationsRouter);
+
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'Negăsit' });
+});
+
+app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.error(err);
+  res.status(500).json({ error: 'Eroare internă' });
+});
