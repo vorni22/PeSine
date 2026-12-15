@@ -1,5 +1,7 @@
 import FeatureLayer from '@arcgis/core/layers/FeatureLayer.js';
+import GeoJSONLayer from '@arcgis/core/layers/GeoJSONLayer.js';
 import PopupTemplate from '@arcgis/core/PopupTemplate.js';
+import HeatmapRenderer from '@arcgis/core/renderers/HeatmapRenderer.js';
 import SimpleRenderer from '@arcgis/core/renderers/SimpleRenderer.js';
 import UniqueValueRenderer from '@arcgis/core/renderers/UniqueValueRenderer.js';
 import SimpleLineSymbol from '@arcgis/core/symbols/SimpleLineSymbol.js';
@@ -58,6 +60,7 @@ export function createGariLayer(): FeatureLayer {
       title: '{stop_name}',
       outFields: ['stop_id', 'stop_name'],
       content: (e: { graphic: { attributes: { stop_id: number } } }) => departuresContent(e.graphic.attributes.stop_id),
+      actions: [{ id: 'report-station', title: 'Raportează', icon: 'exclamation-mark-triangle', type: 'button' } as never],
     }),
   });
 }
@@ -96,4 +99,26 @@ async function departuresContent(stopId: number): Promise<HTMLElement> {
     el.textContent = 'Plecările nu au putut fi încărcate.';
   }
   return el;
+}
+
+// Approved user reports (delays, crowding, facilities) as a heatmap.
+export function createReportsHeatmapLayer(): GeoJSONLayer {
+  return new GeoJSONLayer({
+    url: `${location.origin}/api/reports/heatmap?days=30`,
+    title: 'Raportări (ultimele 30 de zile)',
+    outFields: ['*'],
+    renderer: new HeatmapRenderer({
+      field: 'weight',
+      radius: 35,
+      maxDensity: 0.006,
+      colorStops: [
+        { ratio: 0, color: 'rgba(255, 255, 178, 0)' },
+        { ratio: 0.2, color: 'rgba(254, 204, 92, 0.6)' },
+        { ratio: 0.5, color: 'rgba(253, 141, 60, 0.8)' },
+        { ratio: 0.8, color: 'rgba(240, 59, 32, 0.9)' },
+        { ratio: 1, color: 'rgba(189, 0, 38, 1)' },
+      ],
+    } as never),
+    popupEnabled: false,
+  });
 }

@@ -1,4 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import * as reactiveUtils from '@arcgis/core/core/reactiveUtils.js';
 import type Point from '@arcgis/core/geometry/Point.js';
 import type Layer from '@arcgis/core/layers/Layer.js';
 import type MapView from '@arcgis/core/views/MapView.js';
@@ -14,10 +16,26 @@ export class MapService {
   readonly linii = createLiniiLayer();
 
   private readonly overlays = new Map<string, Layer>();
+  private readonly router = inject(Router);
 
   init(view: MapView): void {
     view.map?.addMany([this.linii, this.gari]);
+    // Overlays set before the map was ready.
+    for (const layer of this.overlays.values()) view.map?.add(layer, view.map.layers.indexOf(this.gari));
     this.view.set(view);
+
+    // Popup buttons: "Raportează" on a station opens the report form.
+    reactiveUtils.on(
+      () => view.popup,
+      'trigger-action',
+      (event: { action: { id: string } }) => {
+        const attrs = view.popup?.selectedFeature?.attributes;
+        if (event.action.id === 'report-station' && attrs?.['stop_id']) {
+          view.closePopup();
+          void this.router.navigate(['/raportare'], { queryParams: { station: attrs['stop_id'] } });
+        }
+      },
+    );
   }
 
   // Result layers of the panels (isochrones, routes...), one per name, drawn under the stations.
@@ -29,8 +47,8 @@ export class MapService {
       old.destroy();
       this.overlays.delete(name);
     }
-    if (layer && map) {
-      map.add(layer, map.layers.indexOf(this.gari));
+    if (layer) {
+      map?.add(layer, map.layers.indexOf(this.gari));
       this.overlays.set(name, layer);
     }
   }

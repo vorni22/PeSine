@@ -21,6 +21,7 @@ export class App {
     { path: 'ruta', label: 'Rută' },
     { path: 'trenuri', label: 'Trenuri acum' },
     { path: 'judete', label: 'Județe' },
+    { path: 'raportare', label: 'Raportări' },
     { path: 'cont', label: 'Cont' },
   ];
 }

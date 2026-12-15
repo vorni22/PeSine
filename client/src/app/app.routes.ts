@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { ContPanel } from './panels/cont/cont-panel';
 import { IzocronePanel } from './panels/izocrone/izocrone-panel';
 import { PlaceholderPanel } from './panels/placeholder-panel';
+import { RaportarePanel } from './panels/raportare/raportare-panel';
 import { RutaPanel } from './panels/ruta/ruta-panel';
 
 export const routes: Routes = [
@@ -11,5 +12,6 @@ export const routes: Routes = [
   { path: 'trenuri', component: PlaceholderPanel, data: { title: 'Trenuri acum' } },
   { path: 'judete', component: PlaceholderPanel, data: { title: 'Județe' } },
   { path: 'cont', component: ContPanel },
+  { path: 'raportare', component: RaportarePanel },
   { path: '**', redirectTo: 'izocrone' },
 ];
