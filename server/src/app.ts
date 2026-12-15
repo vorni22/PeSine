@@ -3,6 +3,7 @@ import express from 'express';
 import { config } from './config.js';
 import { pool } from './db.js';
 import { isochronesRouter } from './routes/isochrones.js';
+import { routesRouter } from './routes/routes.js';
 import { stationsRouter } from './routes/stations.js';
 
 export const app = express();
@@ -21,6 +22,7 @@ app.get('/api/health', async (_req, res) => {
 
 app.use('/api/stations', stationsRouter);
 app.use('/api/isochrones', isochronesRouter);
+app.use('/api/routes', routesRouter);
 
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Negăsit' });
