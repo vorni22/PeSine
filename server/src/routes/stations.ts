@@ -1,8 +1,25 @@
 import { Router } from 'express';
-import { dayTrips, getStation, getStationByStopId } from '../timetable/timetable.js';
+import { normalizeName } from '../text.js';
+import { allStations, dayTrips, getStation, getStationByStopId } from '../timetable/timetable.js';
 import { formatSec, parseQueryTime } from '../timetable/time.js';
 
 export const stationsRouter = Router();
+
+// Station search for autocomplete: GET /api/stations?q=bras
+// Names starting with the text come first, then busier stations.
+stationsRouter.get('/', (req, res) => {
+  const q = normalizeName(String(req.query.q ?? ''));
+  if (q.length < 2) {
+    res.json([]);
+    return;
+  }
+  const limit = Math.min(Number(req.query.limit) || 10, 30);
+  const matches = [...allStations()]
+    .filter((s) => s.search.includes(q))
+    .sort((a, b) => Number(b.search.startsWith(q)) - Number(a.search.startsWith(q)) || b.stopCount - a.stopCount)
+    .slice(0, limit);
+  res.json(matches.map((s) => ({ id: s.stopId, name: s.name, county: s.county, lon: s.lon, lat: s.lat })));
+});
 
 // Next departures from a station. :id is the numeric GTFS stop id (stop_id in the gari layer).
 stationsRouter.get('/:id/departures', async (req, res) => {

@@ -1,11 +1,14 @@
 import { Injectable, signal } from '@angular/core';
+import type Point from '@arcgis/core/geometry/Point.js';
 import type MapView from '@arcgis/core/views/MapView.js';
+import type { StationRef } from '../core/api';
 import { createGariLayer, createLiniiLayer } from './layers';
 
 // Shared access to the map view and the base layers, for the side panels.
 @Injectable({ providedIn: 'root' })
 export class MapService {
   readonly view = signal<MapView | null>(null);
+  readonly picking = signal(false);
   readonly gari = createGariLayer();
   readonly linii = createLiniiLayer();
 
@@ -14,4 +17,52 @@ export class MapService {
     this.view.set(view);
   }
 
+  // Zooms to a station and opens its popup with the departures.
+  async openStation(stopId: number): Promise<void> {
+    const view = this.view();
+    if (!view) return;
+    const { features } = await this.gari.queryFeatures({
+      where: `stop_id = ${Number(stopId)}`,
+      returnGeometry: true,
+      outFields: ['stop_id', 'stop_name'],
+    });
+    const g = features[0];
+    if (!g?.geometry) return;
+    await view.goTo({ target: g.geometry, zoom: Math.max(view.zoom, 11) });
+    view.openPopup({ features: [g], location: g.geometry as Point });
+  }
+
+  // Waits for a click on the map and returns the nearest station.
+  pickStation(): Promise<StationRef | null> {
+    const view = this.view();
+    if (!view) return Promise.resolve(null);
+    this.picking.set(true);
+    view.popupEnabled = false;
+    (view.container as HTMLElement).style.cursor = 'crosshair';
+
+    return new Promise((resolve) => {
+      const handle = view.on('click', async (event) => {
+        event.stopPropagation();
+        handle.remove();
+        (view.container as HTMLElement).style.cursor = '';
+        try {
+          // Search radius: about 20 pixels at the current zoom.
+          const { features } = await this.gari.queryFeatures({
+            geometry: event.mapPoint,
+            distance: Math.max(view.resolution * 20, 300),
+            units: 'meters',
+            returnGeometry: true,
+            outFields: ['stop_id', 'stop_name'],
+          });
+          const nearest = features
+            .map((f) => ({ f, d: Math.hypot((f.geometry as Point).x - event.mapPoint.x, (f.geometry as Point).y - event.mapPoint.y) }))
+            .sort((a, b) => a.d - b.d)[0]?.f;
+          resolve(nearest ? { id: nearest.attributes['stop_id'], name: nearest.attributes['stop_name'] } : null);
+        } finally {
+          this.picking.set(false);
+          view.popupEnabled = true;
+        }
+      });
+    });
+  }
 }

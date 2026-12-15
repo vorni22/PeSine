@@ -1,4 +1,5 @@
 import { pool } from '../db.js';
+import { normalizeName } from '../text.js';
 import { addDays } from './time.js';
 
 export interface Station {
@@ -8,6 +9,8 @@ export interface Station {
   county: string | null;
   lon: number;
   lat: number;
+  search: string; // normalized name
+  stopCount: number; // how many trips stop here, to rank search results
 }
 
 export interface Stop {
@@ -59,7 +62,16 @@ export async function loadTimetable(): Promise<void> {
     `SELECT id, gtfs_stop_id, name, county, ST_X(geom) AS lon, ST_Y(geom) AS lat FROM stations`,
   );
   for (const r of st.rows) {
-    const s: Station = { id: r.id, stopId: Number(r.gtfs_stop_id), name: r.name, county: r.county, lon: r.lon, lat: r.lat };
+    const s: Station = {
+      id: r.id,
+      stopId: Number(r.gtfs_stop_id),
+      name: r.name,
+      county: r.county,
+      lon: r.lon,
+      lat: r.lat,
+      search: normalizeName(r.name),
+      stopCount: 0,
+    };
     stations.set(s.id, s);
     stationsByStopId.set(s.stopId, s);
   }
@@ -72,6 +84,8 @@ export async function loadTimetable(): Promise<void> {
     `SELECT trip_id, station_id, arrival_sec, departure_sec, shape_dist FROM stop_times ORDER BY trip_id, stop_sequence`,
   );
   for (const r of sts.rows) {
+    const station = stations.get(r.station_id);
+    if (station) station.stopCount++;
     trips.get(r.trip_id)?.stops.push({
       stationId: r.station_id,
       arr: r.arrival_sec ?? r.departure_sec,

@@ -44,13 +44,3 @@ export const COUNTIES: Record<string, { code: string; name: string; seat: string
   Vaslui: { code: 'VS', name: 'Vaslui', seat: 'Vaslui' },
   Vrancea: { code: 'VN', name: 'Vrancea', seat: 'Focșani' },
 };
-
-// Lowercase, no diacritics, punctuation as spaces: "Cluj-Napoca" -> "cluj napoca".
-export function normalizeName(name: string): string {
-  return name
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-}

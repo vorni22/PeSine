@@ -13,7 +13,8 @@ import { join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 import type { PoolClient } from 'pg';
 import { pool } from '../db.js';
-import { COUNTIES, normalizeName } from './counties.js';
+import { normalizeName } from '../text.js';
+import { COUNTIES } from './counties.js';
 
 type Row = Record<string, string>;
 

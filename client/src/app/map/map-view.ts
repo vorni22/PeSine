@@ -4,11 +4,13 @@ import '@arcgis/map-components/components/arcgis-zoom';
 import '@arcgis/map-components/components/arcgis-home';
 import '@arcgis/map-components/components/arcgis-expand';
 import '@arcgis/map-components/components/arcgis-legend';
+import '@arcgis/map-components/components/arcgis-search';
 import esriConfig from '@arcgis/core/config.js';
 import IdentityManager from '@arcgis/core/identity/IdentityManager.js';
 import OAuthInfo from '@arcgis/core/identity/OAuthInfo.js';
 import { environment } from '../../environments/environment';
 import { MapService } from './map.service';
+import { createStationSearchSource } from './station-search-source';
 
 const { apiKey, oauthClientId, portalUrl } = environment.arcgis;
 esriConfig.portalUrl = portalUrl;
@@ -25,6 +27,12 @@ if (apiKey) {
     <arcgis-map [basemap]="basemap" center="25, 45.9" zoom="7" (arcgisViewReadyChange)="onReady($event)">
       <arcgis-zoom slot="top-left"></arcgis-zoom>
       <arcgis-home slot="top-left"></arcgis-home>
+      <arcgis-search
+        slot="top-right"
+        include-default-sources-disabled
+        popup-disabled
+        (arcgisSelectResult)="onSearchResult($event)"
+      ></arcgis-search>
       <arcgis-expand slot="bottom-right" expand-tooltip="Legendă">
         <arcgis-legend></arcgis-legend>
       </arcgis-expand>
@@ -42,6 +50,15 @@ export class MapViewComponent {
 
   protected onReady(event: Event): void {
     const el = event.target as HTMLArcgisMapElement;
-    if (!this.mapService.view()) this.mapService.init(el.view);
+    if (this.mapService.view()) return;
+    this.mapService.init(el.view);
+    // Custom SearchSource is supported at runtime but missing from the 5.x typings.
+    el.querySelector('arcgis-search')?.sources.add(createStationSearchSource() as never);
+  }
+
+  protected onSearchResult(event: Event): void {
+    const detail = (event as CustomEvent<{ result?: { feature?: { attributes?: { stop_id?: number } } } }>).detail;
+    const stopId = detail.result?.feature?.attributes?.stop_id;
+    if (stopId) void this.mapService.openStation(stopId);
   }
 }
