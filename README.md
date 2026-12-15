@@ -13,7 +13,9 @@ server/   Node.js + Express + TypeScript
 
 ```
 docker compose up -d                       # PostgreSQL + PostGIS
-cd server && cp .env.example .env && npm install && npm run dev   # http://localhost:3000/api/health
+cd server && cp .env.example .env && npm install
+npm run db:setup                           # creează tabelele
+npm run dev                                # http://localhost:3000/api/health
 cd client && npm install && npm start      # http://localhost:4200
 ```
 

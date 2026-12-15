@@ -8,9 +8,9 @@ export const environment = {
     oauthClientId: '',
     // Item ids of the hosted feature layers.
     layers: {
-      gari: '',
-      linii: '',
-      judete: '',
+      gari: 'c0544ad7931a4dde8237453b4420c5d7',
+      linii: 'eaf5411038b74ac394ac9d87463cbb01',
+      judete: '71fedb99676f4e718fa3cb4f4e853421',
     },
   },
 };
