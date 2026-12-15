@@ -8,6 +8,7 @@ import { reportsRouter } from './routes/reports.js';
 import { isochronesRouter } from './routes/isochrones.js';
 import { routesRouter } from './routes/routes.js';
 import { stationsRouter } from './routes/stations.js';
+import { trainsRouter } from './routes/trains.js';
 
 export const app = express();
 
@@ -29,6 +30,7 @@ app.use('/api/stations', stationsRouter);
 app.use('/api/reports', reportsRouter);
 app.use('/api/isochrones', isochronesRouter);
 app.use('/api/routes', routesRouter);
+app.use('/api/trains', trainsRouter);
 
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Negăsit' });

@@ -24,7 +24,7 @@ export class MapService {
     for (const layer of this.overlays.values()) view.map?.add(layer, view.map.layers.indexOf(this.gari));
     this.view.set(view);
 
-    // Popup buttons: "Raportează" on a station opens the report form.
+    // Popup buttons open the report form.
     reactiveUtils.on(
       () => view.popup,
       'trigger-action',
@@ -33,6 +33,13 @@ export class MapService {
         if (event.action.id === 'report-station' && attrs?.['stop_id']) {
           view.closePopup();
           void this.router.navigate(['/raportare'], { queryParams: { station: attrs['stop_id'] } });
+        }
+        // "Raportează întârziere" on a simulated train: report at its next stop.
+        if (event.action.id === 'report-train' && attrs?.['tripId']) {
+          view.closePopup();
+          void this.router.navigate(['/raportare'], {
+            queryParams: { station: attrs['nextStopId'], trip: attrs['tripId'] },
+          });
         }
       },
     );

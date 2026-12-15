@@ -80,6 +80,8 @@ export class RaportarePanel implements OnDestroy {
 
   // ?station= from the "Raportează" button of a station popup.
   readonly station = input<string>();
+  // ?trip= from the "Raportează întârziere" button of a train.
+  readonly tripParam = input<string>(undefined, { alias: 'trip' });
 
   protected readonly selected = signal<StationRef | null>(null);
   protected readonly departures = signal<Departure[]>([]);
@@ -96,18 +98,20 @@ export class RaportarePanel implements OnDestroy {
     this.toggleHeatmap(true);
     effect(() => {
       const id = Number(this.station());
-      if (id) void this.loadStation(id);
+      const trip = Number(this.tripParam()) || null;
+      if (id) void this.loadStation(id, trip);
     });
   }
 
-  private async loadStation(stopId: number): Promise<void> {
+  private async loadStation(stopId: number, trip: number | null = null): Promise<void> {
     const res = await api<{ station: StationRef; departures: Departure[] }>(`/stations/${stopId}/departures`, {
       params: { limit: 30 },
     }).catch(() => null);
     if (!res) return;
     this.selected.set(res.station);
     this.departures.set(res.departures);
-    this.trip = null;
+    this.trip = trip !== null && res.departures.some((d) => d.tripId === trip) ? trip : null;
+    if (this.trip !== null) this.type = 'intarziere';
   }
 
   protected setStation(s: StationRef | null): void {
