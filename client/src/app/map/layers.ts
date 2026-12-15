@@ -45,11 +45,11 @@ export function createGariLayer(): FeatureLayer {
     portalItem: { id: environment.arcgis.layers.gari },
     title: 'Gări',
     outFields: ['stop_id', 'stop_name'],
-    minScale: 2_500_000,
+    minScale: 1_200_000,
     legendEnabled: false,
     renderer: new SimpleRenderer({
       symbol: new SimpleMarkerSymbol({
-        size: 6,
+        size: 5,
         color: '#ffffff',
         outline: { color: '#1d3557', width: 1.2 },
       }),

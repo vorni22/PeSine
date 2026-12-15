@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import type Point from '@arcgis/core/geometry/Point.js';
+import type Layer from '@arcgis/core/layers/Layer.js';
 import type MapView from '@arcgis/core/views/MapView.js';
 import type { StationRef } from '../core/api';
 import { createGariLayer, createLiniiLayer } from './layers';
@@ -12,9 +13,26 @@ export class MapService {
   readonly gari = createGariLayer();
   readonly linii = createLiniiLayer();
 
+  private readonly overlays = new Map<string, Layer>();
+
   init(view: MapView): void {
     view.map?.addMany([this.linii, this.gari]);
     this.view.set(view);
+  }
+
+  // Result layers of the panels (isochrones, routes...), one per name, drawn under the stations.
+  setOverlay(name: string, layer: Layer | null): void {
+    const map = this.view()?.map;
+    const old = this.overlays.get(name);
+    if (old) {
+      map?.remove(old);
+      old.destroy();
+      this.overlays.delete(name);
+    }
+    if (layer && map) {
+      map.add(layer, map.layers.indexOf(this.gari));
+      this.overlays.set(name, layer);
+    }
   }
 
   // Zooms to a station and opens its popup with the departures.
