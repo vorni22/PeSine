@@ -2,7 +2,9 @@
   <span class="brand">PeȘine</span>
   <nav>
     @for (s of sections; track s.path) {
-      <a [routerLink]="s.path" routerLinkActive="active">{{ s.label }}</a>
+      <a [routerLink]="s.path" routerLinkActive="active">
+        {{ s.path === 'cont' && auth.user() ? auth.user()!.name || 'Cont' : s.label }}
+      </a>
     }
   </nav>
 </header>
