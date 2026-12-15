@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "db:setup": "tsx --env-file-if-exists=.env src/db/setup.ts",
     "import:gtfs": "tsx --env-file-if-exists=.env src/import/gtfs-import.ts",
-    "test": "node --import tsx --test \"src/**/*.test.ts\""
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "make-admin": "tsx --env-file-if-exists=.env src/auth/make-admin.ts"
   },
   "dependencies": {
     "@esri/arcgis-rest-feature-service": "^5.0.0",

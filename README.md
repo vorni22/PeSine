@@ -20,6 +20,12 @@ npm run dev                                # http://localhost:3000/api/health
 cd client && npm install && npm start      # http://localhost:4200
 ```
 
+Un cont creat din aplicație devine administrator cu:
+
+```
+cd server && npm run make-admin -- email@exemplu.ro
+```
+
 ## Chei ArcGIS
 
 Cheile nu se pun în repo. Se copiază fișierele exemplu și se completează local:

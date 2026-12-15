@@ -6,6 +6,9 @@
         {{ s.path === 'cont' && auth.user() ? auth.user()!.name || 'Cont' : s.label }}
       </a>
     }
+    @if (auth.user()?.role === 'administrator') {
+      <a routerLink="admin" routerLinkActive="active">Admin</a>
+    }
   </nav>
 </header>
 <main class="layout">

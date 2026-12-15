@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import { config } from './config.js';
 import { pool } from './db.js';
+import { adminRouter } from './routes/admin.js';
 import { authRouter } from './routes/auth.js';
 import { reportsRouter } from './routes/reports.js';
 import { isochronesRouter } from './routes/isochrones.js';
@@ -23,6 +24,7 @@ app.get('/api/health', async (_req, res) => {
 });
 
 app.use('/api/auth', authRouter);
+app.use('/api/admin', adminRouter);
 app.use('/api/stations', stationsRouter);
 app.use('/api/reports', reportsRouter);
 app.use('/api/isochrones', isochronesRouter);
