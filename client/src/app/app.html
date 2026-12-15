@@ -1,3 +1,14 @@
-<arcgis-map basemap="osm" center="25, 45.9" zoom="7">
-  <arcgis-zoom slot="top-left"></arcgis-zoom>
-</arcgis-map>
+<header class="top-bar">
+  <span class="brand">PeȘine</span>
+  <nav>
+    @for (s of sections; track s.path) {
+      <a [routerLink]="s.path" routerLinkActive="active">{{ s.label }}</a>
+    }
+  </nav>
+</header>
+<main class="layout">
+  <aside class="side-panel">
+    <router-outlet />
+  </aside>
+  <app-map-view class="map" />
+</main>

@@ -1,11 +1,19 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import '@arcgis/map-components/components/arcgis-map';
-import '@arcgis/map-components/components/arcgis-zoom';
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { MapViewComponent } from './map/map-view';
 
 @Component({
   selector: 'app-root',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MapViewComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
-export class App {}
+export class App {
+  protected readonly sections = [
+    { path: 'izocrone', label: 'Izocrone' },
+    { path: 'ruta', label: 'Rută' },
+    { path: 'trenuri', label: 'Trenuri acum' },
+    { path: 'judete', label: 'Județe' },
+    { path: 'cont', label: 'Cont' },
+  ];
+}
