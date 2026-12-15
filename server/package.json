@@ -9,7 +9,8 @@
     "start": "node --env-file-if-exists=.env dist/index.js",
     "typecheck": "tsc --noEmit",
     "db:setup": "tsx --env-file-if-exists=.env src/db/setup.ts",
-    "import:gtfs": "tsx --env-file-if-exists=.env src/import/gtfs-import.ts"
+    "import:gtfs": "tsx --env-file-if-exists=.env src/import/gtfs-import.ts",
+    "test": "node --import tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@esri/arcgis-rest-feature-service": "^5.0.0",
